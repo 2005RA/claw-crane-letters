@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎪 Alphabet Claw Machine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sky-top: #7fc4ec;
+            --sky-bottom: #dff3ff;
+            --tent-red: #ff5a6e;
+            --tent-cream: #fff6e5;
+            --machine-body: #fff6e5;
+            --machine-trim: #ff5a6e;
+            --gold: #ffc93c;
+            --gold-dark: #e0a415;
+            --ink: #2b2b52;
+            --blue-btn: #4a90d9;
+            --blue-btn-dark: #3672ab;
+            --green: #4cb963;
+            --green-dark: #399048;
+            --glass-top: #e8f4fa;
+            --glass-bottom: #f0f7fb;
+            --pit-floor: #fde5d4;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 60%);
+            color: var(--ink);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 8px 30px;
+            min-height: 100vh;
+        }
+        h1 {
+            font-family: 'Baloo 2', cursive;
+            font-size: clamp(1.4rem, 3.8vw, 2rem);
+            color: #e0405a;
+            text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(0, 0, 0, 0.07);
+            margin: 0 0 2px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .subtitle {
+            font-weight: 700;
+            color: #3f5a7a;
+            margin-bottom: 8px;
+            text-align: center;
+            font-size: clamp(0.8rem, 2vw, 0.95rem);
+        }
+
+        .cabinet {
+            position: relative;
+            width: min(740px, 97vw);
+            background: var(--machine-body);
+            border: 5px solid var(--machine-trim);
+            border-radius: 22px;
+            padding: 12px 12px 14px;
+            box-shadow: 0 10px 0 rgba(0, 0, 0, 0.06), 0 16px 26px rgba(0, 0, 0, 0.13);
+            margin-top: 4px;
+        }
+        .canopy {
+            position: absolute;
+            top: -28px;
+            left: -5px;
+            right: -5px;
+            height: 36px;
+            display: flex;
+            border-radius: 14px 14px 0 0;
+            overflow: hidden;
+            box-shadow: 0 4px 7px rgba(0, 0, 0, 0.09);
+        }
+        .canopy span {
+            flex: 1;
+            height: 100%;
+        }
+        .canopy span:nth-child(odd) {
+            background: var(--tent-red);
+        }
+        .canopy span:nth-child(even) {
+            background: var(--tent-cream);
+        }
+        .canopy::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -5px;
+            height: 10px;
+            background: repeating-linear-gradient(90deg, var(--tent-cream) 0 16px, var(--tent-red) 16px 32px);
+            clip-path: polygon(0 0, 5% 100%, 10% 0, 15% 100%, 20% 0, 25% 100%, 30% 0, 35% 100%, 40% 0, 45% 100%, 50% 0,
+                    55% 100%, 60% 0, 65% 100%, 70% 0, 75% 100%, 80% 0, 85% 100%, 90% 0, 95% 100%, 100% 0);
+        }
+        .lights-row {
+            display: flex;
+            justify-content: space-around;
+            padding: 0 6px;
+            margin: 4px 0 2px;
+        }
+        .lights-row i {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 5px 2px rgba(255, 201, 60, 0.7);
+            display: inline-block;
+            animation: twinkle 1.4s ease-in-out infinite;
+        }
+        .lights-row i:nth-child(2n) {
+            animation-delay: 0.3s;
+            background: #ff8fa3;
+            box-shadow: 0 0 5px 2px rgba(255, 143, 163, 0.7);
+        }
+        .lights-row i:nth-child(3n) {
+            animation-delay: 0.65s;
+        }
+        .lights-row i:nth-child(5n) {
+            animation-delay: 0.18s;
+            background: #8fe3ff;
+            box-shadow: 0 0 5px 2px rgba(143, 227, 255, 0.7);
+        }
+        @keyframes twinkle {
+            0%,
+            100% {
+                opacity: 0.25;
+                transform: scale(0.65);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.3);
+            }
+        }
+        .marquee {
+            text-align: center;
+            font-family: 'Baloo 2', cursive;
+            font-weight: 800;
+            color: var(--tent-red);
+            font-size: clamp(0.85rem, 2.2vw, 1.1rem);
+            margin: 1px 0 6px;
+            letter-spacing: 2px;
+        }
+
+        .arcade {
+            position: relative;
+            background: linear-gradient(180deg, var(--glass-top) 0%, var(--glass-bottom) 100%);
+            border-radius: 14px;
+            border: 4px solid #c8dce8;
+            box-shadow: inset 0 0 55px rgba(255, 255, 255, 0.5), 0 3px 10px rgba(0, 0, 0, 0.07);
+            overflow: visible;
+        }
+        .toy-pit {
+            position: relative;
+            height: 310px;
+            border-bottom: 3px dashed #d0dde6;
+            overflow: hidden;
+            background: linear-gradient(180deg,
+                    rgba(255, 255, 255, 0.12) 0%,
+                    rgba(255, 248, 240, 0.38) 55%,
+                    rgba(240, 225, 210, 0.5) 82%,
+                    rgba(215, 195, 175, 0.62) 100%);
+        }
+        .toy-pit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 50% 100%, rgba(195, 175, 155, 0.32) 0%, transparent 62%),
+                radial-gradient(ellipse at 28% 88%, rgba(250, 215, 185, 0.28) 0%, transparent 48%),
+                radial-gradient(ellipse at 72% 93%, rgba(205, 185, 165, 0.28) 0%, transparent 48%);
+            pointer-events: none;
+            z-index: 2;
+            border-radius: 10px 10px 0 0;
+        }
+        .toy-pit::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: linear-gradient(180deg,
+                    transparent 0%,
+                    rgba(195, 170, 150, 0.3) 38%,
+                    rgba(175, 150, 130, 0.45) 100%);
+            pointer-events: none;
+            z-index: 2;
+            border-radius: 0 0 10px 10px;
+        }
+        .pit-floor-line {
+            position: absolute;
+            bottom: 10px;
+            left: 22px;
+            right: 22px;
+            height: 2.5px;
+            background: rgba(155, 135, 115, 0.28);
+            border-radius: 2px;
+            z-index: 1;
+            pointer-events: none;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        .toy-pit-label {
+            position: absolute;
+            top: 7px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Baloo 2', cursive;
+            font-weight: 700;
+            font-size: 0.7rem;
+            color: #8aaabb;
+            letter-spacing: 2px;
+            z-index: 3;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.55);
+            padding: 1px 12px;
+            border-radius: 9px;
+        }
+        .rail-track {
+            position: absolute;
+            top: 7px;
+            left: 16px;
+            right: 16px;
+            height: 5px;
+            background: linear-gradient(180deg, #bfc7cf 0%, #8798a5 100%);
+            border-radius: 3px;
+            z-index: 8;
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.18);
+        }
+        .rail-track::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 0;
+            right: 0;
+            height: 2.5px;
+            background: #e7ebef;
+            border-radius: 2px;
+        }
+
+        .pit-emoji {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 4;
+            transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            filter: drop-shadow(0 7px 9px rgba(0, 0, 0, 0.24));
+        }
+        .pit-emoji .emoji-icon {
+            font-size: 3rem;
+            line-height: 1;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28));
+            transition: transform 0.3s ease;
+        }
+        .pit-emoji .emoji-name-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #3d4f5f;
+            background: rgba(255, 255, 255, 0.88);
+            padding: 3px 10px;
+            border-radius: 10px;
+            margin-top: 2px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.13);
+            white-space: nowrap;
+            border: 1.5px solid rgba(0, 0, 0, 0.07);
+        }
+        .pit-emoji.grabbed {
+            opacity: 0;
+            transform: scale(0.18) translateY(-45px);
+            pointer-events: none;
+        }
+        .pit-emoji.returned {
+            animation: emojiReturn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes emojiReturn {
+            0% {
+                opacity: 0;
+                transform: scale(0.18) translateY(-55px);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.22) translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .boxes-section {
+            display: flex;
+            gap: 8px;
+            padding: 12px 10px 8px;
+            background: linear-gradient(180deg, #fefdf8 0%, #fdf5e8 100%);
+            border-radius: 0 0 10px 10px;
+            position: relative;
+            z-index: 3;
+        }
+        .boxes-label {
+            position: absolute;
+            top: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Baloo 2', cursive;
+            font-weight: 700;
+            font-size: 0.65rem;
+            color: #8aaabb;
+            letter-spacing: 2px;
+            background: #fefdf8;
+            padding: 1px 10px;
+            border-radius: 7px;
+            z-index: 4;
+            pointer-events: none;
+        }
+        .letter-box {
+            flex: 1;
+            min-width: 0;
+            min-height: 100px;
+            border-radius: 8px 8px 14px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 7px 3px 6px;
+            border: 3px solid rgba(0, 0, 0, 0.14);
+            box-shadow: inset 0 -7px 10px rgba(0, 0, 0, 0.07);
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: default;
+            gap: 1px;
+        }
+        .letter-box .box-slot {
+            width: 55%;
+            height: 7px;
+            background: rgba(0, 0, 0, 0.18);
+            border-radius: 50%;
+            margin-bottom: 1px;
+            flex-shrink: 0;
+        }
+        .letter-box .box-letter {
+            font-family: 'Baloo 2', cursive;
+            font-weight: 800;
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            color: var(--ink);
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .letter-box .box-contents {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 3px 5px;
+            font-size: 0.85rem;
+            margin-top: 1px;
+            min-height: 18px;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            align-content: flex-start;
+        }
+        .box-contents .placed-item {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1;
+            background: rgba(255, 255, 255, 0.45);
+            border-radius: 6px;
+            padding: 2px 5px 3px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+        .box-contents .placed-emoji {
+            font-size: 1rem;
+            line-height: 1;
+        }
+        .box-contents .placed-name {
+            font-size: 0.5rem;
+            font-weight: 700;
+            color: #3d4f5f;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+        .letter-box.highlight-correct {
+            animation: boxCorrect 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: inset 0 -7px 10px rgba(0, 0, 0, 0.07), 0 0 0 3px #fff, 0 0 0 7px currentColor, 0 0 28px rgba(255, 200, 50, 0.45);
+        }
+        @keyframes boxCorrect {
+            0% {
+                transform: scale(1);
+            }
+            35% {
+                transform: scale(1.15);
+            }
+            65% {
+                transform: scale(0.93);
+            }
+            100% {
+                transform: scale(1.04);
+            }
+        }
+        .letter-box.highlight-wrong {
+            animation: boxShake 0.5s ease;
+        }
+        @keyframes boxShake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-6px);
+            }
+            40% {
+                transform: translateX(6px);
+            }
+            60% {
+                transform: translateX(-4px);
+            }
+            80% {
+                transform: translateX(4px);
+            }
+        }
+        .letter-box.c0 {
+            background: #8fe3c0;
+            color: #0d8f5c;
+        }
+        .letter-box.c1 {
+            background: #c7b8f0;
+            color: #6a4bc4;
+        }
+        .letter-box.c2 {
+            background: #ffc98b;
+            color: #b5590a;
+        }
+        .letter-box.c3 {
+            background: #8fd3f4;
+            color: #0a7ab8;
+        }
+        .letter-box.c4 {
+            background: #ffb4c6;
+            color: #c23361;
+        }
+        .letter-box.c5 {
+            background: #ffee93;
+            color: #8a6d00;
+        }
+
+        .claw-assembly {
+            position: absolute;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            transition: left 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .claw-pulley {
+            width: 26px;
+            height: 11px;
+            background: var(--gold-dark);
+            border-radius: 5px;
+            box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+            flex-shrink: 0;
+        }
+        .claw-cable {
+            width: 3px;
+            background: #7a7a7a;
+            border-radius: 2px;
+            flex-shrink: 0;
+            transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 3px rgba(0, 0, 0, 0.18);
+        }
+        .claw-head {
+            position: relative;
+            width: 42px;
+            height: 32px;
+            flex-shrink: 0;
+        }
+        .claw-head .prong {
+            position: absolute;
+            top: 0;
+            width: 8px;
+            height: 24px;
+            background: var(--gold);
+            border: 2px solid var(--gold-dark);
+            border-radius: 3px;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .claw-head .prong.left {
+            left: 0px;
+            transform-origin: top center;
+            transform: rotate(-24deg);
+        }
+        .claw-head .prong.right {
+            right: 0px;
+            transform-origin: top center;
+            transform: rotate(24deg);
+        }
+        .claw-head .prong.mid {
+            left: 50%;
+            margin-left: -4px;
+            height: 18px;
+            border-radius: 3px;
+        }
+        .claw-head.closed .prong.left {
+            transform: rotate(1deg);
+        }
+        .claw-head.closed .prong.right {
+            transform: rotate(-1deg);
+        }
+        .claw-head.open-wide .prong.left {
+            transform: rotate(-44deg);
+        }
+        .claw-head.open-wide .prong.right {
+            transform: rotate(44deg);
+        }
+        .claw-head.shake {
+            animation: clawShake 0.45s ease;
+        }
+        @keyframes clawShake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-5px) rotate(-4deg);
+            }
+            40% {
+                transform: translateX(5px) rotate(4deg);
+            }
+            60% {
+                transform: translateX(-3px) rotate(-2deg);
+            }
+            80% {
+                transform: translateX(3px) rotate(2deg);
+            }
+        }
+        .held-emoji-display {
+            font-size: 1.8rem;
+            margin-top: -3px;
+            flex-shrink: 0;
+            transition: opacity 0.25s;
+            filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.4));
+            min-height: 8px;
+        }
+
+        .magic-glow {
+            position: absolute;
+            pointer-events: none;
+            z-index: 24;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 220, 120, 0.7) 0%, rgba(255, 180, 80, 0.3) 40%, transparent 70%);
+            animation: glowPulse 0.7s ease-out forwards;
+        }
+        @keyframes glowPulse {
+            0% {
+                transform: scale(0.3);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3.5);
+                opacity: 0;
+            }
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        button {
+            font-family: 'Baloo 2', cursive;
+            font-weight: 700;
+            font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+            border: none;
+            cursor: pointer;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 13px;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+            transition: transform 0.07s, box-shadow 0.07s, opacity 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            letter-spacing: 1px;
+        }
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+        button:disabled {
+            opacity: 0.4;
+            cursor: default;
+            transform: none;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+            pointer-events: none;
+        }
+        .btn-move {
+            background: var(--blue-btn);
+            border-bottom: 3px solid var(--blue-btn-dark);
+            min-width: 55px;
+            font-size: 1.2rem;
+        }
+        .btn-action {
+            background: var(--green);
+            border-bottom: 3px solid var(--green-dark);
+            min-width: 120px;
+            font-size: 0.95rem;
+        }
+        .btn-action.drop-mode {
+            background: #f0a040;
+            border-bottom: 3px solid #c07820;
+        }
+
+        .status {
+            margin-top: 10px;
+            text-align: center;
+            font-weight: 700;
+            font-size: clamp(0.8rem, 2.2vw, 0.95rem);
+            color: #3f5a7a;
+            min-height: 1.4em;
+            max-width: 580px;
+            letter-spacing: 0.4px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1px;
+        }
+        .new-game-btn {
+            background: #ffffffcc;
+            color: #e0405a;
+            border: 2px solid #e0405a;
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-family: 'Baloo 2', cursive;
+            font-weight: 700;
+            font-size: 0.8rem;
+            box-shadow: none;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+        }
+        .new-game-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .win-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 28, 50, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        .win-overlay.hidden {
+            display: none;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .win-card {
+            background: #fff8e7;
+            border-radius: 22px;
+            padding: 26px 22px;
+            text-align: center;
+            max-width: 370px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.32);
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popIn {
+            0% {
+                transform: scale(0.45);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .win-card h2 {
+            font-family: 'Baloo 2', cursive;
+            color: #e0405a;
+            font-size: 1.6rem;
+            margin: 0 0 4px;
+        }
+        .win-card .big-emoji {
+            font-size: 3.2rem;
+            display: block;
+            animation: bounceWin 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+        }
+        @keyframes bounceWin {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-14px);
+            }
+        }
+        .win-card p {
+            color: #3f5a7a;
+            font-weight: 700;
+            margin: 6px 0 14px;
+        }
+        .win-card button {
+            background: var(--gold);
+            border-bottom: 3px solid var(--gold-dark);
+            color: #5a3e00;
+            font-size: 0.95rem;
+            padding: 11px 22px;
+        }
+
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            width: 10px;
+            height: 14px;
+            opacity: 0.9;
+            z-index: 110;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            to {
+                transform: translateY(110vh) rotate(600deg);
+                opacity: 0.7;
+            }
+        }
+
+        .sparkle-burst {
+            position: absolute;
+            pointer-events: none;
+            z-index: 25;
+            animation: sparklePop 0.75s ease-out forwards;
+        }
+        @keyframes sparklePop {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2.8) rotate(200deg);
+                opacity: 0;
+            }
+        }
+        .sparkle-dot {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #ffc93c;
+            box-shadow: 0 0 5px 2px rgba(255, 200, 50, 0.65);
+        }
+
+        .score-indicator {
+            position: absolute;
+            top: 5px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.58);
+            color: #ffc93c;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            z-index: 25;
+            letter-spacing: 1px;
+            pointer-events: none;
+            border: 2px solid rgba(255, 200, 50, 0.35);
+        }
+
+        @media (max-width: 500px) {
+            .toy-pit {
+                height: 240px;
+            }
+            .pit-emoji .emoji-icon {
+                font-size: 2.2rem;
+            }
+            .pit-emoji .emoji-name-tag {
+                font-size: 0.55rem;
+                padding: 2px 6px;
+            }
+            .letter-box {
+                min-height: 76px;
+                border-radius: 6px 6px 10px 10px;
+                padding: 5px 2px 4px;
+            }
+            .letter-box .box-letter {
+                font-size: 0.9rem;
+            }
+            .box-contents .placed-emoji {
+                font-size: 0.75rem;
+            }
+            .box-contents .placed-name {
+                font-size: 0.4rem;
+            }
+            .boxes-section {
+                gap: 4px;
+                padding: 9px 4px 6px;
+            }
+            .btn-move {
+                min-width: 42px;
+                padding: 9px 12px;
+                font-size: 1rem;
+            }
+            .btn-action {
+                min-width: 90px;
+                padding: 9px 12px;
+                font-size: 0.8rem;
+            }
+            .claw-head {
+                width: 34px;
+                height: 26px;
+            }
+            .claw-head .prong {
+                width: 6px;
+                height: 19px;
+            }
+            .claw-head .prong.mid {
+                height: 13px;
+                margin-left: -3px;
+                width: 6px;
+            }
+            .held-emoji-display {
+                font-size: 1.3rem;
+            }
+            .box-contents .placed-item {
+                padding: 1px 3px 2px;
+                border-radius: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="top-bar"><button class="new-game-btn" id="newGameBtn">🔄 New Game</button></div>
+        <h1>🎪 Alphabet Claw Machine 🎪</h1>
+        <div class="subtitle">Grab a toy, then drop it into its matching letter box!</div>
+
+        <div class="cabinet" id="cabinet">
+            <div class="canopy" id="canopy"></div>
+            <div class="lights-row" id="lightsRow"></div>
+            <div class="marquee">🎁 TOY PIT • GRAB & DROP 🎁</div>
+
+            <div class="arcade" id="arcade">
+                <div class="toy-pit" id="toyPit">
+                    <div class="toy-pit-label">🎯 TOY PIT</div>
+                    <div class="rail-track"></div>
+                    <div class="pit-floor-line"></div>
+                    <div class="score-indicator" id="scoreIndicator">⭐ <span id="scoreNum">0</span>/<span id="totalNum">12</span></div>
+                </div>
+
+                <div class="boxes-section" id="boxesSection">
+                    <div class="boxes-label">📬 LETTER BOXES</div>
+                </div>
+
+                <div class="claw-assembly" id="clawAssembly">
+                    <div class="claw-pulley"></div>
+                    <div class="claw-cable" id="clawCable" style="height:10px;"></div>
+                    <div class="claw-head open-wide" id="clawHead">
+                        <div class="prong left"></div>
+                        <div class="prong mid"></div>
+                        <div class="prong right"></div>
+                    </div>
+                    <div class="held-emoji-display" id="heldEmojiDisplay"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-move" id="leftBtn">⬅️</button>
+            <button class="btn-action" id="actionBtn">⬇️ Grab!</button>
+            <button class="btn-move" id="rightBtn">➡️</button>
+        </div>
+
+        <div class="status" id="status">Move the claw ⬅️➡️ then press <strong>Grab!</strong> to catch a toy!</div>
+    </div>
+
+    <div class="win-overlay hidden" id="winOverlay">
+        <div class="win-card">
+            <span class="big-emoji">🎉</span>
+            <h2>Amazing Job!</h2>
+            <p>You matched every toy to its letter! 🌟</p>
+            <button id="replayBtn">🔄 Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ──────────────────────────────────────
+            // TOY POOL
+            // ──────────────────────────────────────
+            const FULL_POOL = [
+                { letter: 'A', emoji: '🍎', name: 'Apple' },
+                { letter: 'A', emoji: '🐜', name: 'Ant' },
+                { letter: 'B', emoji: '🎈', name: 'Balloon' },
+                { letter: 'B', emoji: '🐝', name: 'Bee' },
+                { letter: 'C', emoji: '🐱', name: 'Cat' },
+                { letter: 'C', emoji: '🐮', name: 'Cow' },
+                { letter: 'D', emoji: '🐶', name: 'Dog' },
+                { letter: 'D', emoji: '🐥', name: 'Duck' },
+                { letter: 'E', emoji: '🐘', name: 'Elephant' },
+                { letter: 'E', emoji: '🦅', name: 'Eagle' },
+                { letter: 'F', emoji: '🐟', name: 'Fish' },
+                { letter: 'F', emoji: '🍟', name: 'Fries' },
+                { letter: 'G', emoji: '🍇', name: 'Grapes' },
+                { letter: 'G', emoji: '🦍', name: 'Gorilla' },
+                { letter: 'H', emoji: '🎩', name: 'Hat' },
+                { letter: 'H', emoji: '🐹', name: 'Hamster' },
+                { letter: 'I', emoji: '🍦', name: 'Ice Cream' },
+                { letter: 'J', emoji: '🧃', name: 'Juice' },
+                { letter: 'K', emoji: '🔑', name: 'Key' },
+                { letter: 'L', emoji: '🦁', name: 'Lion' },
+                { letter: 'M', emoji: '🌙', name: 'Moon' },
+                { letter: 'N', emoji: '🍜', name: 'Noodles' },
+                { letter: 'O', emoji: '🐙', name: 'Octopus' },
+                { letter: 'P', emoji: '🍕', name: 'Pizza' },
+                { letter: 'R', emoji: '🌈', name: 'Rainbow' },
+                { letter: 'S', emoji: '⭐', name: 'Star' },
+                { letter: 'T', emoji: '🐯', name: 'Tiger' },
+                { letter: 'U', emoji: '☂️', name: 'Umbrella' },
+                { letter: 'V', emoji: '🎻', name: 'Violin' },
+                { letter: 'W', emoji: '🍉', name: 'Watermelon' },
+                { letter: 'Y', emoji: '🧶', name: 'Yarn' },
+                { letter: 'Z', emoji: '🦓', name: 'Zebra' },
+            ];
+
+            const TOTAL_TOYS = 12;
+            const BOX_COUNT = 6;
+            const GRAB_RANGE_PX = 58;
+
+            let chosenItems = [];
+            let boxLetters = [];
+            let boxContents = {};
+            let pitItems = [];
+            let holdingItem = null;
+            let clawCol = 0;
+            let isAnimating = false;
+            let placedCount = 0;
+            let pitEmojiEls = {};
+
+            // ──────────────────────────────────────
+            // DOM REFS
+            // ──────────────────────────────────────
+            const arcade = document.getElementById('arcade');
+            const toyPit = document.getElementById('toyPit');
+            const boxesSection = document.getElementById('boxesSection');
+            const clawAssembly = document.getElementById('clawAssembly');
+            const clawCable = document.getElementById('clawCable');
+            const clawHead = document.getElementById('clawHead');
+            const heldEmojiDisplay = document.getElementById('heldEmojiDisplay');
+            const actionBtn = document.getElementById('actionBtn');
+            const leftBtn = document.getElementById('leftBtn');
+            const rightBtn = document.getElementById('rightBtn');
+            const statusEl = document.getElementById('status');
+            const scoreNum = document.getElementById('scoreNum');
+            const totalNum = document.getElementById('totalNum');
+            const winOverlay = document.getElementById('winOverlay');
+            const newGameBtn = document.getElementById('newGameBtn');
+            const replayBtn = document.getElementById('replayBtn');
+            const canopy = document.getElementById('canopy');
+            const lightsRow = document.getElementById('lightsRow');
+
+            function setupDecor() {
+                canopy.innerHTML = '';
+                for (let i = 0; i < 16; i++) { const s = document.createElement('span');
+                    canopy.appendChild(s); }
+                lightsRow.innerHTML = '';
+                for (let i = 0; i < 20; i++) { const lt = document.createElement('i');
+                    lightsRow.appendChild(lt); }
+            }
+            setupDecor();
+
+            // ──────────────────────────────────────
+            // ENHANCED AUDIO SYSTEM
+            // ──────────────────────────────────────
+            let audioCtx = null;
+
+            function getAudioCtx() {
+                if (!audioCtx) {
+                    try { audioCtx = new(window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return audioCtx;
+            }
+
+            function playWhoosh(duration = 0.35, reverse = false) {
+                try {
+                    const ctx = getAudioCtx();
+                    if (!ctx) return;
+                    const bufferSize = Math.floor(ctx.sampleRate * duration);
+                    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        const t = i / bufferSize;
+                        const envelope = Math.pow(1 - t, 2.5);
+                        data[i] = (Math.random() * 2 - 1) * envelope;
+                    }
+                    const source = ctx.createBufferSource();
+                    source.buffer = buffer;
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.Q.value = 0.45;
+                    const startFreq = reverse ? 180 : 750;
+                    const endFreq = reverse ? 700 : 160;
+                    filter.frequency.setValueAtTime(startFreq, ctx.currentTime);
+                    filter.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + duration);
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(0.07, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                    source.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    source.start();
+                    source.stop(ctx.currentTime + duration);
+                } catch (e) {}
+            }
+
+            function playMagicSparkle() {
+                try {
+                    const ctx = getAudioCtx();
+                    if (!ctx) return;
+                    const baseFreqs = [880, 1100, 1320, 1760, 2200, 2640];
+                    const shuffled = baseFreqs.sort(() => Math.random() - 0.5);
+                    shuffled.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq + (Math.random() - 0.5) * 200;
+                        const startTime = ctx.currentTime + i * 0.04;
+                        gain.gain.setValueAtTime(0.04, startTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.22);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(startTime);
+                        osc.stop(startTime + 0.25);
+                    });
+                } catch (e) {}
+            }
+
+            function playTick() {
+                try {
+                    const ctx = getAudioCtx();
+                    if (!ctx) return;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = 1200;
+                    gain.gain.setValueAtTime(0.03, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.07);
+                } catch (e) {}
+            }
+
+            function playGrabThud() {
+                try {
+                    const ctx = getAudioCtx();
+                    if (!ctx) return;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(280, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.07, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.2);
+                } catch (e) {}
+            }
+
+            function playWrongBuzz() {
+                try {
+                    const ctx = getAudioCtx();
+                    if (!ctx) return;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.value = 150;
+                    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.24);
+                } catch (e) {}
+            }
+
+            function playWinFanfare() {
+                try {
+                    const ctx = getAudioCtx();
+                    if (!ctx) return;
+                    const notes = [523, 659, 784, 1047, 1319];
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.value = freq;
+                        const start = ctx.currentTime + i * 0.1;
+                        gain.gain.setValueAtTime(0.06, start);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.38);
+                    });
+                } catch (e) {}
+            }
+
+            // ──────────────────────────────────────
+            // UTILS
+            // ──────────────────────────────────────
+            function shuffle(arr) {
+                const a = arr.slice();
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function getArcadeRect() {
+                return arcade.getBoundingClientRect();
+            }
+
+            function getColumnCenterX(colIndex) {
+                const rect = getArcadeRect();
+                const totalWidth = rect.width;
+                const colWidth = totalWidth / BOX_COUNT;
+                return colWidth * colIndex + colWidth / 2;
+            }
+
+            function getBoxCenterY() {
+                const arcadeRect = getArcadeRect();
+                const boxesRect = boxesSection.getBoundingClientRect();
+                return boxesRect.top - arcadeRect.top + boxesRect.height / 2;
+            }
+
+            function getPitCenterY() {
+                const arcadeRect = getArcadeRect();
+                const pitRect = toyPit.getBoundingClientRect();
+                return pitRect.top - arcadeRect.top + pitRect.height * 0.7;
+            }
+
+            // ──────────────────────────────────────
+            // POSITION CLAW
+            // ──────────────────────────────────────
+            function positionClawInstant() {
+                const centerX = getColumnCenterX(clawCol);
+                clawAssembly.style.transition = 'none';
+                clawAssembly.style.left = centerX + 'px';
+                clawAssembly.style.top = '0px';
+                requestAnimationFrame(() => {
+                    clawAssembly.style.transition = 'left 0.45s cubic-bezier(0.4,0,0.2,1)';
+                });
+            }
+
+            function moveClawToCol(col) {
+                clawCol = Math.max(0, Math.min(BOX_COUNT - 1, col));
+                const centerX = getColumnCenterX(clawCol);
+                clawAssembly.style.left = centerX + 'px';
+                playTick();
+                updateButtons();
+            }
+
+            // ──────────────────────────────────────
+            // CABLE & CLAW HEAD
+            // ──────────────────────────────────────
+            const CABLE_UP = 10;
+            const CABLE_GRAB = 150;
+            const CABLE_DROP = 265;
+
+            function setCableHeight(px, callback, duration = 500) {
+                clawCable.style.transition = `height ${duration}ms cubic-bezier(0.4,0,0.2,1)`;
+                clawCable.style.height = px + 'px';
+                if (callback) {
+                    setTimeout(callback, duration);
+                }
+            }
+
+            function openClaw() {
+                clawHead.classList.remove('closed');
+                clawHead.classList.add('open-wide');
+            }
+
+            function closeClaw() {
+                clawHead.classList.remove('open-wide');
+                clawHead.classList.add('closed');
+            }
+
+            function shakeClaw() {
+                clawHead.classList.add('shake');
+                setTimeout(() => clawHead.classList.remove('shake'), 450);
+            }
+
+            // ──────────────────────────────────────
+            // RENDER PIT EMOJIS
+            // ──────────────────────────────────────
+            function renderPitEmojis() {
+                const existing = toyPit.querySelectorAll('.pit-emoji');
+                existing.forEach(el => el.remove());
+                pitEmojiEls = {};
+                const pitRect = toyPit.getBoundingClientRect();
+                const pitH = pitRect.height;
+                const floorY = pitH - 28;
+                const activeItems = pitItems.slice();
+
+                activeItems.forEach((item, idx) => {
+                    const total = activeItems.length;
+                    const baseX = 10 + (idx / (total - 1 || 1)) * 78;
+                    const jitterX = (Math.random() - 0.5) * 30;
+                    const xPct = Math.max(6, Math.min(94, baseX + jitterX));
+                    const depthFactor = 0.6 + Math.random() * 0.4;
+                    const baseY = floorY - (1 - depthFactor) * (pitH * 0.32);
+                    const jitterY = (Math.random() - 0.5) * 38;
+                    const yPx = Math.max(floorY - 105, Math.min(floorY + 8, baseY + jitterY));
+                    const rot = (Math.random() - 0.5) * 34;
+                    const zIdx = Math.floor(yPx);
+
+                    const el = document.createElement('div');
+                    el.className = 'pit-emoji';
+                    el.id = 'pit-emoji-' + item.id;
+                    el.style.left = xPct + '%';
+                    el.style.top = yPx + 'px';
+                    el.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+                    el.style.zIndex = Math.max(4, Math.min(16, zIdx));
+                    el.innerHTML = `
+                <span class="emoji-icon">${item.emoji}</span>
+                <span class="emoji-name-tag">${item.name}</span>
+              `;
+                    toyPit.appendChild(el);
+                    pitEmojiEls[item.id] = el;
+                });
+            }
+
+            // ──────────────────────────────────────
+            // RENDER LETTER BOXES
+            // ──────────────────────────────────────
+            function renderBoxes() {
+                boxesSection.innerHTML = '<div class="boxes-label">📬 LETTER BOXES</div>';
+                boxLetters.forEach((letter, i) => {
+                    const box = document.createElement('div');
+                    box.className = `letter-box c${i % 6}`;
+                    box.id = 'box-' + letter;
+                    box.style.color = ['#0d8f5c', '#6a4bc4', '#b5590a', '#0a7ab8', '#c23361',
+                        '#8a6d00'
+                    ][i % 6];
+                    box.innerHTML = `
+                <div class="box-slot"></div>
+                <div class="box-letter">${letter}</div>
+                <div class="box-contents"></div>
+              `;
+                    boxesSection.appendChild(box);
+                });
+                updateBoxContents();
+            }
+
+            function updateBoxContents() {
+                boxLetters.forEach(letter => {
+                    const box = document.getElementById('box-' + letter);
+                    if (!box) return;
+                    const contentsEl = box.querySelector('.box-contents');
+                    if (!contentsEl) return;
+                    const placedItems = boxContents[letter] || [];
+                    contentsEl.innerHTML = placedItems.map(item => `
+                <span class="placed-item">
+                  <span class="placed-emoji">${item.emoji}</span>
+                  <span class="placed-name">${item.name}</span>
+                </span>
+              `).join('');
+                });
+            }
+
+            function highlightBox(letter, correct) {
+                const box = document.getElementById('box-' + letter);
+                if (!box) return;
+                if (correct) {
+                    box.classList.add('highlight-correct');
+                    setTimeout(() => box.classList.remove('highlight-correct'), 600);
+                } else {
+                    box.classList.add('highlight-wrong');
+                    setTimeout(() => box.classList.remove('highlight-wrong'), 500);
+                }
+            }
+
+            // ──────────────────────────────────────
+            // MAGIC GLOW
+            // ──────────────────────────────────────
+            function spawnMagicGlow(x, y) {
+                const glow = document.createElement('div');
+                glow.className = 'magic-glow';
+                glow.style.left = x + 'px';
+                glow.style.top = y + 'px';
+                glow.style.width = '50px';
+                glow.style.height = '50px';
+                glow.style.marginLeft = '-25px';
+                glow.style.marginTop = '-25px';
+                glow.style.position = 'absolute';
+                arcade.appendChild(glow);
+                setTimeout(() => glow.remove(), 700);
+            }
+
+            function spawnSparkles(x, y) {
+                const container = arcade;
+                const burst = document.createElement('div');
+                burst.className = 'sparkle-burst';
+                burst.style.left = x + 'px';
+                burst.style.top = y + 'px';
+                burst.style.position = 'absolute';
+                for (let i = 0; i < 14; i++) {
+                    const dot = document.createElement('div');
+                    dot.className = 'sparkle-dot';
+                    const angle = (Math.PI * 2 * i) / 14;
+                    const dist = 22 + Math.random() * 26;
+                    dot.style.left = Math.cos(angle) * dist + 'px';
+                    dot.style.top = Math.sin(angle) * dist + 'px';
+                    dot.style.background = ['#ffc93c', '#ff8fa3', '#8fe3ff', '#ffb4c6', '#ffd700', '#ffef99'][Math.floor(
+                        Math.random() * 6)];
+                    burst.appendChild(dot);
+                }
+                container.appendChild(burst);
+                setTimeout(() => burst.remove(), 750);
+            }
+
+            function launchConfetti(count = 70) {
+                const colors = ['#ff5a6e', '#ffc93c', '#4a90d9', '#4cb963', '#c7b8f0', '#ff8fa3', '#8fe3c0',
+                '#ffee93'];
+                for (let i = 0; i < count; i++) {
+                    const piece = document.createElement('div');
+                    piece.className = 'confetti-piece';
+                    piece.style.left = Math.random() * 100 + 'vw';
+                    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    piece.style.animationDuration = (2 + Math.random() * 2.2) + 's';
+                    piece.style.animationDelay = Math.random() * 0.7 + 's';
+                    piece.style.width = (8 + Math.random() * 16) + 'px';
+                    piece.style.height = (8 + Math.random() * 16) + 'px';
+                    piece.style.borderRadius = Math.random() < 0.5 ? '50%' : '3px';
+                    document.body.appendChild(piece);
+                    setTimeout(() => piece.remove(), 4200);
+                }
+            }
+
+            // ──────────────────────────────────────
+            // UPDATE UI STATE
+            // ──────────────────────────────────────
+            function updateButtons() {
+                const canAct = !isAnimating;
+                leftBtn.disabled = !canAct || clawCol === 0;
+                rightBtn.disabled = !canAct || clawCol === BOX_COUNT - 1;
+                actionBtn.disabled = !canAct;
+                if (holdingItem) {
+                    actionBtn.textContent = '📦 Drop!';
+                    actionBtn.classList.add('drop-mode');
+                } else {
+                    actionBtn.textContent = '⬇️ Grab!';
+                    actionBtn.classList.remove('drop-mode');
+                }
+            }
+
+            function updateScore() {
+                scoreNum.textContent = placedCount;
+                totalNum.textContent = TOTAL_TOYS;
+            }
+
+            // ──────────────────────────────────────
+            // GRAB LOGIC
+            // ──────────────────────────────────────
+            function attemptGrab() {
+                if (isAnimating || holdingItem) return;
+                if (pitItems.length === 0) {
+                    statusEl.textContent = 'No more toys in the pit! 🎉';
+                    return;
+                }
+                isAnimating = true;
+                updateButtons();
+                openClaw();
+                heldEmojiDisplay.textContent = '';
+
+                const pitCenterY = getPitCenterY();
+                const arcadeRect = getArcadeRect();
+                const clawCenterX = getColumnCenterX(clawCol);
+
+                statusEl.textContent = 'Reaching down into the toy pile...';
+                playWhoosh(0.38, false);
+                setCableHeight(CABLE_GRAB, () => {
+                    let bestItem = null;
+                    let bestDist = Infinity;
+                    pitItems.forEach(item => {
+                        const el = pitEmojiEls[item.id];
+                        if (!el) return;
+                        const elRect = el.getBoundingClientRect();
+                        const elCenterX = elRect.left - arcadeRect.left + elRect.width / 2;
+                        const dist = Math.abs(elCenterX - clawCenterX);
+                        if (dist < GRAB_RANGE_PX && dist < bestDist) {
+                            bestDist = dist;
+                            bestItem = item;
+                        }
+                    });
+
+                    if (bestItem) {
+                        holdingItem = bestItem;
+                        pitItems = pitItems.filter(it => it.id !== bestItem.id);
+                        const el = pitEmojiEls[bestItem.id];
+                        if (el) {
+                            el.classList.add('grabbed');
+                            setTimeout(() => {
+                                if (el.parentNode) el.remove();
+                                delete pitEmojiEls[bestItem.id];
+                            }, 400);
+                        }
+                        closeClaw();
+                        heldEmojiDisplay.textContent = bestItem.emoji;
+                        playGrabThud();
+                        statusEl.textContent =
+                            `Got the ${bestItem.name}! Now move to the ${bestItem.letter} box & drop!`;
+                        spawnSparkles(clawCenterX, pitCenterY);
+                    } else {
+                        playWrongBuzz();
+                        statusEl.textContent = 'Nothing nearby — try moving the claw over a toy!';
+                    }
+
+                    playWhoosh(0.3, true);
+                    setCableHeight(CABLE_UP, () => {
+                        isAnimating = false;
+                        updateButtons();
+                    }, 380);
+                }, 500);
+            }
+
+            // ──────────────────────────────────────
+            // DROP LOGIC
+            // ──────────────────────────────────────
+            function attemptDrop() {
+                if (isAnimating || !holdingItem) return;
+                isAnimating = true;
+                updateButtons();
+
+                const arcadeRect = getArcadeRect();
+                const clawCenterX = getColumnCenterX(clawCol);
+                const boxCenterY = getBoxCenterY();
+
+                statusEl.textContent = 'Lowering to drop...';
+                playWhoosh(0.38, false);
+                setCableHeight(CABLE_DROP, () => {
+                    const totalWidth = arcadeRect.width;
+                    const colWidth = totalWidth / BOX_COUNT;
+                    const boxIdx = Math.floor(clawCenterX / colWidth);
+                    const targetLetter = boxLetters[Math.min(boxIdx, BOX_COUNT - 1)] || boxLetters[BOX_COUNT -
+                        1];
+
+                    if (targetLetter === holdingItem.letter) {
+                        if (!boxContents[targetLetter]) boxContents[targetLetter] = [];
+                        boxContents[targetLetter].push(holdingItem);
+                        placedCount++;
+                        updateScore();
+                        updateBoxContents();
+                        highlightBox(targetLetter, true);
+                        spawnMagicGlow(clawCenterX, boxCenterY);
+                        spawnSparkles(clawCenterX, boxCenterY);
+                        playMagicSparkle();
+                        statusEl.textContent =
+                            `Yes! ${holdingItem.name} starts with ${holdingItem.letter}! 🎉`;
+                        holdingItem = null;
+                        heldEmojiDisplay.textContent = '';
+                        openClaw();
+                        if (placedCount >= TOTAL_TOYS) {
+                            setTimeout(showWin, 600);
+                        }
+                    } else {
+                        highlightBox(targetLetter, false);
+                        shakeClaw();
+                        playWrongBuzz();
+                        statusEl.textContent =
+                            `Not quite — that's the ${targetLetter} box. The toy goes back!`;
+                        const returnedItem = holdingItem;
+                        holdingItem = null;
+                        heldEmojiDisplay.textContent = '';
+                        openClaw();
+                        setTimeout(() => {
+                            pitItems.push(returnedItem);
+                            renderPitEmojis();
+                            const el = pitEmojiEls[returnedItem.id];
+                            if (el) {
+                                el.classList.add('returned');
+                                setTimeout(() => el.classList.remove('returned'), 700);
+                            }
+                        }, 300);
+                    }
+
+                    playWhoosh(0.3, true);
+                    setCableHeight(CABLE_UP, () => {
+                        isAnimating = false;
+                        updateButtons();
+                    }, 380);
+                }, 500);
+            }
+
+            // ──────────────────────────────────────
+            // WIN
+            // ──────────────────────────────────────
+            function showWin() {
+                winOverlay.classList.remove('hidden');
+                launchConfetti(85);
+                playWinFanfare();
+                statusEl.textContent = '🎉 All toys matched! You\'re a claw machine champion! 🏆';
+            }
+
+            // ──────────────────────────────────────
+            // INIT / NEW GAME
+            // ──────────────────────────────────────
+            function newGame() {
+                winOverlay.classList.add('hidden');
+                const shuffled = shuffle(FULL_POOL);
+                const letterSet = new Set();
+                const selected = [];
+                // Ensure at least one per box letter
+                const targetLetters = 'ABCDEF'.split('');
+                const byLetter = {};
+                targetLetters.forEach(l => { byLetter[l] = []; });
+                shuffled.forEach(item => {
+                    if (byLetter[item.letter]) byLetter[item.letter].push(item);
+                });
+                // Pick one from each target letter
+                targetLetters.forEach(l => {
+                    if (byLetter[l].length > 0) {
+                        const pick = byLetter[l].shift();
+                        selected.push({ ...pick, id: 'item-' + selected.length });
+                        letterSet.add(l);
+                    }
+                });
+                // Fill remaining slots
+                const remaining = shuffled.filter(it => !selected.some(s => s.emoji === it.emoji && s.name === it
+                    .name));
+                const extras = shuffle(remaining);
+                for (const item of extras) {
+                    if (selected.length >= TOTAL_TOYS) break;
+                    selected.push({ ...item, id: 'item-' + selected.length });
+                }
+                // If still short, add more
+                if (selected.length < TOTAL_TOYS) {
+                    const more = shuffle(FULL_POOL).filter(it => !selected.some(s => s.emoji === it.emoji && s.name ===
+                        it.name));
+                    for (const item of more) {
+                        if (selected.length >= TOTAL_TOYS) break;
+                        selected.push({ ...item, id: 'item-' + selected.length });
+                    }
+                }
+                chosenItems = selected.slice(0, TOTAL_TOYS);
+                chosenItems.forEach((it, i) => { it.id = 'item-' + i; });
+
+                boxLetters = 'ABCDEF'.split('').slice(0, BOX_COUNT);
+                boxContents = {};
+                boxLetters.forEach(l => { boxContents[l] = []; });
+                pitItems = shuffle([...chosenItems]);
+                holdingItem = null;
+                clawCol = Math.floor(BOX_COUNT / 2);
+                isAnimating = false;
+                placedCount = 0;
+
+                updateScore();
+                totalNum.textContent = TOTAL_TOYS;
+                renderBoxes();
+                renderPitEmojis();
+                openClaw();
+                heldEmojiDisplay.textContent = '';
+                clawCable.style.height = CABLE_UP + 'px';
+                positionClawInstant();
+                updateButtons();
+                statusEl.textContent = 'Move the claw ⬅️➡️ then press <strong>Grab!</strong> to catch a toy!';
+                actionBtn.textContent = '⬇️ Grab!';
+                actionBtn.classList.remove('drop-mode');
+            }
+
+            // ──────────────────────────────────────
+            // EVENT LISTENERS
+            // ──────────────────────────────────────
+            leftBtn.addEventListener('click', () => { if (!isAnimating) moveClawToCol(clawCol - 1); });
+            rightBtn.addEventListener('click', () => { if (!isAnimating) moveClawToCol(clawCol + 1); });
+            actionBtn.addEventListener('click', () => {
+                if (isAnimating) return;
+                getAudioCtx(); // unlock audio on interaction
+                if (holdingItem) attemptDrop();
+                else attemptGrab();
+            });
+            newGameBtn.addEventListener('click', () => { getAudioCtx();
+                newGame(); });
+            replayBtn.addEventListener('click', () => { getAudioCtx();
+                newGame(); });
+
+            document.addEventListener('keydown', (e) => {
+                if (isAnimating) return;
+                getAudioCtx();
+                switch (e.key) {
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                        moveClawToCol(clawCol - 1);
+                        break;
+                    case 'ArrowRight':
+                        e.preventDefault();
+                        moveClawToCol(clawCol + 1);
+                        break;
+                    case 'ArrowDown':
+                    case 'g':
+                    case 'G':
+                        e.preventDefault();
+                        if (!holdingItem) attemptGrab();
+                        break;
+                    case 'ArrowUp':
+                    case 'd':
+                    case 'D':
+                        e.preventDefault();
+                        if (holdingItem) attemptDrop();
+                        break;
+                    case ' ':
+                        e.preventDefault();
+                        if (holdingItem) attemptDrop();
+                        else attemptGrab();
+                        break;
+                }
+            });
+
+            let resizeTimeout;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(() => {
+                    positionClawInstant();
+                    renderPitEmojis();
+                    renderBoxes();
+                    updateBoxContents();
+                    if (holdingItem) {
+                        heldEmojiDisplay.textContent = holdingItem.emoji;
+                        closeClaw();
+                    }
+                }, 250);
+            });
+
+            let touchStartX = 0;
+            arcade.addEventListener('touchstart', (e) => {
+                if (isAnimating) return;
+                getAudioCtx();
+                touchStartX = e.touches[0].clientX;
+            }, { passive: true });
+            arcade.addEventListener('touchend', (e) => {
+                if (isAnimating) return;
+                const dx = (e.changedTouches[0]?.clientX || touchStartX) - touchStartX;
+                if (Math.abs(dx) > 30) {
+                    if (dx > 0) moveClawToCol(clawCol + 1);
+                    else moveClawToCol(clawCol - 1);
+                }
+            });
+
+            // ──────────────────────────────────────
+            // START
+            // ──────────────────────────────────────
+            newGame();
+            console.log('🎪 Alphabet Claw Machine ready!');
+            console.log('  🎯 12 big toys scattered at the bottom of the pit');
+            console.log('  📬 6 letter boxes — names stay visible under each letter');
+            console.log('  🔊 Whoosh, magic sparkle, grab thud & more sounds!');
+            console.log('  ⬅️➡️ Move claw | ⬇️ Grab | 📦 Drop');
+            console.log('  Keyboard: Arrow keys or G/D or Space');
+            console.log('  Swipe on the toy pit to move the claw!');
+        })();
+    </script>
+</body>
+</html>
